@@ -1,5 +1,6 @@
 import {
   applyCors,
+  reportProviderError,
   extractResponseText,
   isOriginAllowed,
   sendJson,
@@ -163,7 +164,9 @@ export default async function handler(req, res) {
 
     const data = await openaiResponse.json().catch(() => ({}));
     if (!openaiResponse.ok) {
-      console.error("OpenAI analysefout", { status: openaiResponse.status, requestId: data?.error?.request_id });
+      if (reportProviderError('analysis', openaiResponse, data)) {
+        return sendJson(res, 503, { error: "De beheerder moet de analyseservice opnieuw activeren. Uw foto blijft staan en er is geen scan afgetrokken." });
+      }
       return sendJson(res, upstreamErrorStatus(openaiResponse.status), {
         error: openaiResponse.status === 429
           ? "De analyseservice is tijdelijk druk. Probeer later opnieuw."

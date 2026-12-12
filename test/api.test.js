@@ -6,6 +6,26 @@ import { meal, noMeal } from './fixtures.js';
 
 const validImage = `data:image/jpeg;base64,${Buffer.from("test").toString("base64")}`;
 
+test('onderscheidt een leeg tegoed van tijdelijke drukte zonder providergegevens te delen', async t => {
+  const previous = process.env.OPENAI_API_KEY;
+  process.env.OPENAI_API_KEY = 'test';
+  t.after(() => {
+    if (previous === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = previous;
+  });
+  const logs = t.mock.method(console, 'error', () => {});
+  for (const [code,type,expected] of [['credit_balance_exhausted','insufficient_quota',503],[null,'insufficient_quota',503],['rate_limit_exceeded','requests',429]]) {
+    const mock = t.mock.method(globalThis,'fetch',async () => Response.json({error:{code,type,message:'private-detail'}},{status:429}));
+    const res = {setHeader(){},status(s){this.result=s;return this},json(body){this.body=body}};
+    await analysisHandler({method:'POST',headers:{'content-type':'application/json'},socket:{remoteAddress:'192.0.2.90'},body:{image:validImage}},res);
+    mock.mock.restore();
+    assert.equal(res.result,expected);
+    assert.equal(res.body.error.includes('tijdelijk druk'),expected===429);
+    assert.doesNotMatch(JSON.stringify(res.body),/private-detail|quota|exhausted/);
+  }
+  assert.doesNotMatch(JSON.stringify(logs.mock.calls),/private-detail/);
+});
+
 test("validateInput accepteert de vaste scannerinvoer", () => {
   assert.equal(validateInput({ image: validImage, description: "een boterham" }), null);
 });

@@ -1,6 +1,7 @@
 import Busboy from "busboy";
 import {
   applyCors,
+  reportProviderError,
   isOriginAllowed,
   sendJson,
 } from "../lib/server.js";
@@ -115,7 +116,9 @@ export default async function handler(req, res) {
     const data = await openaiResponse.json().catch(() => ({}));
 
     if (!openaiResponse.ok) {
-      console.error("OpenAI transcriptiefout", { status: openaiResponse.status });
+      if (reportProviderError('transcription', openaiResponse, data)) {
+        return sendJson(res, 503, { error: "De spraakservice is niet beschikbaar. U kunt uw toelichting zelf typen." });
+      }
       return sendJson(res, openaiResponse.status === 429 ? 429 : 502, {
         error: openaiResponse.status === 429
           ? "De transcriptieservice is tijdelijk druk."
