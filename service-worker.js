@@ -1,5 +1,5 @@
-const CACHE_NAME = 'carbo-app-v26';
-const STATIC_ASSETS = ['./', './index.html', './style.css?v=26', './script.js?v=26', './entry.js?v=26', './lib/installation.js?v=26', './lib/analysis.js?v=26', './lib/local-data.js?v=26', './lib/credits.js?v=26', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'carbo-app-v28';
+const STATIC_ASSETS = ['./', './index.html', './style.css?v=28', './script.js?v=28', './entry.js?v=28', './lib/installation.js?v=28', './lib/analysis.js?v=28', './lib/local-data.js?v=28', './lib/credits.js?v=28', './manifest.json', './icon-192.png', './icon-512.png'];
 const FALLBACK_PAGE = new URL('./index.html', self.registration.scope).href;
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(STATIC_ASSETS)));
@@ -21,14 +21,11 @@ self.addEventListener('fetch', event => {
       try {
         const response = await fetch(request, { signal: controller.signal });
         if (!response.ok) throw new Error('Navigation failed');
-        // Only the app entry point may replace the offline start page.
-        if (url.pathname === new URL('./', self.registration.scope).pathname || url.pathname === new URL('./index.html', self.registration.scope).pathname) {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(FALLBACK_PAGE, response.clone());
-        }
+        // Keep the installed offline page paired with its own scripts until activation.
         return response;
       } catch {
-        return await caches.match(FALLBACK_PAGE) || new Response('Open de app opnieuw zodra u internet heeft.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+        const cache = await caches.open(CACHE_NAME);
+        return await cache.match(FALLBACK_PAGE) || new Response('Open de app opnieuw zodra u internet heeft.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       } finally { clearTimeout(timer); }
     })());
     return;

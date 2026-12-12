@@ -1,6 +1,12 @@
 # Koolhydraten Scanner — start hier
 
-De actieve werkmap is `Koolhydraten scanner 5`. De compacte versie is 3.3.4.
+Deel met nieuwe gebruikers alleen **https://carbo-app.vercel.app/**. Op de gsm opent deze link de installatiehulp. Na installatie opent het pictogram de scanner.
+
+- De werkmap is Koolhydratenscanner in Documents/Codex-projecten. De broncode staat op [GitHub](https://github.com/Fredje4711/carbo-app), op main.
+- [GitHub Pages](https://fredje4711.github.io/carbo-app/) blijft dezelfde code aanbieden voor bestaande installaties. Laat bestaande gebruikers hun pictogram behouden. Maaltijden en scantellers zijn per toestel en webadres opgeslagen.
+- Foto en spraak lopen voor beide adressen via Vercel-project carbo-app. De scanner gebruikt de eigen sleutel Koolhydraten Scanner onder OpenAI Personal. De website en de chatbots van de Liga zijn hiervoor niet nodig.
+- Bij een storing raadpleegt de beheerder de Vercel-logs. Bij credit_balance_exhausted controleert u het [API-tegoed](https://platform.openai.com/settings/organization/billing/overview) onder Personal. Bij rate_limit_exceeded controleert u de verzoekfrequentie. Ook gebruikers op dezelfde wifi delen een IP-limiet.
+- De losse pagina’s voor de calculator, het duel en activiteiten blijven bereikbaar voor oude nieuwsbrieven. Ze horen niet bij de scanner en worden niet door de app geladen.
 
 ## Openen met echte fotoanalyse
 
@@ -28,7 +34,7 @@ node tools/check.mjs
 node --test test/*.test.js
 ```
 
-De wijzigingen staan op `codex/mobile-improvements`. Publicatie naar de bestaande Vercel-app verloopt via main in Fredje4711/carbo-app, na controle van een preview. De lokale versie gebruikt de bestaande productie-API; voor een test van de gewijzigde serverfuncties gebruikt u een Vercel-preview of `node tools/dev-server.mjs --local-api` met `OPENAI_API_KEY` in de serveromgeving.
+Publicatie naar de bestaande Vercel-app verloopt via main in Fredje4711/carbo-app, na controle van een preview. De lokale versie gebruikt de bestaande productie-API; voor een test van de gewijzigde serverfuncties gebruikt u een Vercel-preview of `node tools/dev-server.mjs --local-api` met `OPENAI_API_KEY` in de serveromgeving.
 
 De oorspronkelijke versie blijft in Git beschikbaar onder commit `dd4f2b9`.
 

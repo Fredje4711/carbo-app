@@ -1,4 +1,4 @@
-import { devicePlatform, scannerAllowed } from './lib/installation.js?v=26';
+import { devicePlatform, scannerAllowed } from './lib/installation.js?v=28';
 
 const $ = id => document.getElementById(id);
 const device = devicePlatform(navigator);
@@ -28,7 +28,7 @@ async function openScanner() {
   }
   launched = true;
   try {
-    await import('./script.js?v=26');
+    await import('./script.js?v=28');
     $('installationGate').hidden = true;
     $('application').hidden = false;
   } catch {
@@ -69,4 +69,4 @@ displayMode.addEventListener?.('change', openScanner);
 showInstructions(device);
 openScanner();
 // Also register on the gateway so Android can offer installation before app use.
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(() => {});
+if ('serviceWorker' in navigator && !['localhost', '127.0.0.1'].includes(location.hostname)) navigator.serviceWorker.register('service-worker.js').catch(() => {});

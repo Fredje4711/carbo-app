@@ -1,6 +1,6 @@
-# Koolhydraten Scanner 3.3.3
+# Koolhydraten Scanner 3.3.5
 
-Mobiele PWA met Vercel-functies voor een voorzichtige koolhydraatschatting en Nederlandse spraakomzetting. GitHub blijft de bron; Vercel blijft de hosting. Begin bij [START-HIER.md](START-HIER.md). Zie ook [de correctie na uw gebruikerstest](docs/CORRECTIE-COMPACT.md).
+Mobiele PWA met Vercel-functies voor een voorzichtige koolhydraatschatting en Nederlandse spraakomzetting. Deel [de scanner](https://carbo-app.vercel.app/) met nieuwe gebruikers. GitHub Pages bedient bestaande installaties met dezelfde broncode en Vercel-server. Begin bij [START-HIER.md](START-HIER.md). Zie ook [de correctie na uw gebruikerstest](docs/CORRECTIE-COMPACT.md).
 
 ## Verbeteringen
 
@@ -54,7 +54,7 @@ De Redis-call voert atomaire telling uit, bewaart een HMAC van het IP in plaats 
 
 ## Updates en uitrollen
 
-Het manifest blijft dezelfde identiteit en start-URL gebruiken. Verhoog bij wijzigingen alle `v=...`-assetverwijzingen in index.html, script.js en service-worker.js samen met de cachenaam. Nieuwe workers wachten op Nieuwe versie openen of het sluiten van de oude appvensters. Op de oude versie 2 ontbreekt de updateknop; sluit die app volledig en open opnieuw om versie 3 te activeren.
+Het manifest blijft dezelfde identiteit en start-URL gebruiken. Verhoog bij wijzigingen alle `v=...`-assetverwijzingen in index.html, entry.js, script.js en service-worker.js samen met de cachenaam. Nieuwe workers wachten op Nieuwe versie openen of het sluiten van de oude appvensters. Op de oude versie 2 ontbreekt de updateknop; sluit die app volledig en open opnieuw om versie 3 te activeren.
 
 Testcode, hulpmiddelen en voorbeeldbestanden worden via `.vercelignore` uitgesloten van publicatie. Publicatie verloopt via de bestaande repository Fredje4711/carbo-app, branch main. Vercel en GitHub Pages volgen die branch. Controleer eerst de Vercel-preview voordat de productiebranch wordt bijgewerkt.
 

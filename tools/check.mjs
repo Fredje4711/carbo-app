@@ -11,6 +11,16 @@ if (new Set(ids).size !== ids.length) throw new Error('Duplicate element IDs');
 const script = readFileSync('script.js', 'utf8') + readFileSync('entry.js', 'utf8');
 for (const [, id] of script.matchAll(/\$\('([^']+)'\)/g)) if (!ids.includes(id)) throw new Error(`Missing element: ${id}`);
 const version = JSON.parse(readFileSync('package.json')).version;
+const worker = readFileSync('service-worker.js', 'utf8');
+const revision = worker.match(/carbo-app-v(\d+)/)?.[1];
+const assets = new Set([...worker.matchAll(/'\.\/([^']+\?v=\d+)'/g)].map(match => match[1]));
+for (const [, path] of (html + script).matchAll(/['"](?:\.\/)?([\w./-]+\?v=\d+)['"]/g)) {
+  if (!assets.has(path) || !path.endsWith('?v=' + revision)) throw new Error('Offline asset mismatch: ' + path);
+}
+for (const path of assets) readFileSync(path.split('?')[0]);
+for (const page of ['installatie_oud.html', 'installatie_scanner.html', 'uitleg.html']) {
+  if (!readFileSync(page, 'utf8').includes('content="0;url=./"')) throw new Error('Missing scanner redirect: ' + page);
+}
 const lock = JSON.parse(readFileSync('package-lock.json'));
 if (lock.version !== version || lock.packages[''].version !== version || !html.includes(`>${version}</span>`)) throw new Error('Version mismatch');
 console.log(`Syntax, element IDs and version ${version}: OK (${files.length} files).`);

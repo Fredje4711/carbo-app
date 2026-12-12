@@ -1,6 +1,6 @@
-import { normalizeAnalysis, formatGrams } from './lib/analysis.js?v=26';
-import { createLocalData, validMealImage, addHistory } from './lib/local-data.js?v=26';
-import { CREDIT_KEY, FEEDBACK_CODE, parseCredits, creditValue } from './lib/credits.js?v=26';
+import { normalizeAnalysis, formatGrams } from './lib/analysis.js?v=28';
+import { createLocalData, validMealImage, addHistory } from './lib/local-data.js?v=28';
+import { CREDIT_KEY, FEEDBACK_CODE, parseCredits, creditValue } from './lib/credits.js?v=28';
 
 const API_BASE = location.hostname.endsWith('github.io') ? 'https://carbo-app.vercel.app' : '';
 const REQUEST_TIMEOUT = 55_000;
@@ -394,7 +394,9 @@ async function initializeStorage() {
   setMode('idle'); renderHistory();
 }
 function setupInstallation() {
-  if ('serviceWorker' in navigator) {
+  // Op de lokale ontwikkelserver is verversen voldoende; geen vastlopende updateprompt.
+  if (LOCAL_PREVIEW) $('updateNotice').hidden = true;
+  if (!LOCAL_PREVIEW && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('service-worker.js').then(registration => {
       const ready = () => { if (registration.waiting) { waitingWorker = registration.waiting; $('updateNotice').hidden = false; } };
       ready();
