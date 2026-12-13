@@ -1,5 +1,5 @@
-const CACHE_NAME = 'carbo-app-v29';
-const STATIC_ASSETS = ['./', './index.html', './style.css?v=29', './script.js?v=29', './entry.js?v=29', './lib/installation.js?v=29', './lib/analysis.js?v=29', './lib/local-data.js?v=29', './lib/credits.js?v=29', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'carbo-app-v30';
+const STATIC_ASSETS = ['./', './index.html', './style.css?v=30', './script.js?v=30', './entry.js?v=30', './lib/installation.js?v=30', './lib/analysis.js?v=30', './lib/local-data.js?v=30', './lib/credits.js?v=30', './manifest.json', './icon-192.png', './icon-512.png'];
 const FALLBACK_PAGE = new URL('./index.html', self.registration.scope).href;
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(STATIC_ASSETS)));

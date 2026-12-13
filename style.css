@@ -704,7 +704,7 @@ html { scroll-padding-bottom: 12px; }
 #charCount { margin-left: auto; color: var(--muted); }
 #tips { margin-top: 0; }
 #tips summary, .medical-warning summary { min-height: 44px; padding-block: 11px; }
-#analyzeButton { min-height: 48px; font-size: 1rem; }
+#analyzeButton { scroll-margin-bottom: max(24px, env(safe-area-inset-bottom)); min-height: 48px; font-size: 1rem; }
 #mealsBtn { width: 100%; background: transparent; color: var(--navy); margin-top: 6px; }
 #mealsBtn:hover { background: var(--pale); }
 .credit-panel { border-top: 1px solid #e3ebf2; color: var(--muted); }

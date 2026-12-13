@@ -1,6 +1,6 @@
-import { normalizeAnalysis, formatGrams } from './lib/analysis.js?v=29';
-import { createLocalData, validMealImage, addHistory } from './lib/local-data.js?v=29';
-import { CREDIT_KEY, FEEDBACK_CODE, parseCredits, creditValue } from './lib/credits.js?v=29';
+import { normalizeAnalysis, formatGrams } from './lib/analysis.js?v=30';
+import { createLocalData, validMealImage, addHistory } from './lib/local-data.js?v=30';
+import { CREDIT_KEY, FEEDBACK_CODE, parseCredits, creditValue } from './lib/credits.js?v=30';
 
 const API_BASE = location.hostname.endsWith('github.io') ? 'https://carbo-app.vercel.app' : '';
 const REQUEST_TIMEOUT = 55_000;
@@ -150,6 +150,20 @@ async function prepareImage(file) {
     return data;
   } finally { decoded.close(); }
 }
+async function revealAnalysisButton(operation) {
+  const preview = $('preview');
+  try { await preview.decode(); } catch { return; }
+  if (operation !== state.operation || state.mode !== 'idle' || document.activeElement === $('description')) return;
+  const button = $('analyzeButton');
+  const viewport = window.visualViewport;
+  const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+  if (button.getBoundingClientRect().bottom > bottom) {
+    button.scrollIntoView({
+      block: 'nearest',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  }
+}
 async function selectImage(event) {
   const file = event.target.files?.[0];
   event.target.value = '';
@@ -161,6 +175,7 @@ async function selectImage(event) {
     const image = await prepareImage(file);
     if (operation !== state.operation) return;
     state.image = image; showPreview();
+    void revealAnalysisButton(operation);
     status('Foto klaar. Voeg eventueel informatie toe en analyseer uw maaltijd.', 'success');
 
   } catch (error) {
