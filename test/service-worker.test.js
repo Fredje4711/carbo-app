@@ -37,3 +37,20 @@ test('serverfout overschrijft de werkende offline startpagina niet', async () =>
   w.events.fetch({ request: { method: 'GET', mode: 'navigate', url: 'https://example.com/' }, respondWith: value => { pending = value; } });
   assert.equal(await (await pending).text(), 'offline app'); assert.equal(w.saved.length, 0);
 });
+test('offline handleiding gebruikt de eigen pagina op beide app-paden', async () => {
+  for (const prefix of ['', 'carbo-app/']) {
+    const scope = 'https://example.com/' + prefix;
+    const events = {};
+    vm.runInNewContext(source, {
+      URL, Response, AbortController, setTimeout, clearTimeout,
+      self: { registration: { scope }, location: new URL(scope), addEventListener(type, fn) { events[type] = fn; } },
+      fetch: async () => { throw Error('offline'); },
+      caches: { open: async () => ({ match: async path => path }) },
+    });
+    for (const path of ['handleiding/', 'handleiding/index.html', 'handleiding/index.html#scanner']) {
+      let pending;
+      events.fetch({ request: { url: scope + path, method: 'GET', mode: 'navigate' }, respondWith(value) { pending = value; } });
+      assert.equal(await pending, scope + 'handleiding/index.html');
+    }
+  }
+});

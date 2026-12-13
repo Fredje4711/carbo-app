@@ -1,5 +1,9 @@
-const CACHE_NAME = 'carbo-app-v30';
-const STATIC_ASSETS = ['./', './index.html', './style.css?v=30', './script.js?v=30', './entry.js?v=30', './lib/installation.js?v=30', './lib/analysis.js?v=30', './lib/local-data.js?v=30', './lib/credits.js?v=30', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'carbo-app-v31';
+const STATIC_ASSETS = ['./', './index.html', './style.css?v=31', './script.js?v=31', './entry.js?v=31', './lib/installation.js?v=31', './lib/analysis.js?v=31', './lib/local-data.js?v=31', './lib/credits.js?v=31', './manifest.json', './icon-192.png', './icon-512.png',
+  './handleiding/index.html', './handleiding/gids.css', './handleiding/gids.js', './handleiding/icoon.png',
+  './handleiding/scherm1.png', './handleiding/scherm2.png', './handleiding/scherm3.png'];
+const GUIDE = new URL('./handleiding/index.html', self.registration.scope);
+const GUIDE_DIR = new URL('./handleiding/', self.registration.scope);
 const FALLBACK_PAGE = new URL('./index.html', self.registration.scope).href;
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(STATIC_ASSETS)));
@@ -25,7 +29,8 @@ self.addEventListener('fetch', event => {
         return response;
       } catch {
         const cache = await caches.open(CACHE_NAME);
-        return await cache.match(FALLBACK_PAGE) || new Response('Open de app opnieuw zodra u internet heeft.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+        const guide = url.pathname === GUIDE.pathname || url.pathname === GUIDE_DIR.pathname;
+        return await cache.match(guide ? GUIDE.href : FALLBACK_PAGE) || new Response('Open de app opnieuw zodra u internet heeft.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       } finally { clearTimeout(timer); }
     })());
     return;

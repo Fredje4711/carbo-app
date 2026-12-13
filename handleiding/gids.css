@@ -1,0 +1,116 @@
+*{box-sizing:border-box}
+:root{font:17px/1.45 "Segoe UI",Arial,sans-serif;color:#102f49;background:#f4f8fc;--blue:#095eaa;--navy:#083d68;--teal:#00766b}
+body,h1,h2,p{margin:0}
+button,a{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}
+button{border:none;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:4px solid #e2890a;outline-offset:3px}
+header{background:linear-gradient(105deg,#073960,#1065ac);color:white}
+.bar,main{max-width:1260px;margin:auto;padding:0 24px}
+.bar,.bar button,nav,nav button,.pager,footer,footer a{display:flex;align-items:center}
+.bar{gap:12px;min-height:70px;font-size:1.26rem}
+.bar button{margin-left:auto;gap:8px;font-size:1rem;border:1px solid #ffffff85;border-radius:10px;padding:9px 16px}
+.bar button:hover{background:#ffffff24}
+main{text-align:center}
+h1{font-size:clamp(1.7rem,3vw,2.25rem);line-height:1.2;letter-spacing:-.03em;margin:24px 0 6px}
+.intro,.signature{color:#415e76}
+nav{margin:20px auto 0;max-width:670px;gap:6px;border:1px solid #ccdeec;background:white;padding:5px;border-radius:16px;scroll-margin-top:8px}
+nav button{flex:1;justify-content:center;gap:9px;font-weight:650;min-height:48px;border-radius:11px;color:var(--navy)}
+nav button:hover,.pager button:hover{background:#e2f1ff}
+nav button[aria-current=step],#next,footer a,dialog button{background:var(--blue);color:white}
+nav b,.note b,.pin{border-radius:50%;display:grid;place-items:center;width:30px;height:30px;background:#e1effc;color:var(--navy);font-weight:700}
+nav button[aria-current=step] b{background:white}
+.chapter{font-size:1.38rem;margin:18px 0 4px;line-height:1.2}
+.subtitle{margin:0 auto 20px;color:var(--teal);font-weight:600}
+.stage{position:relative;display:grid;align-items:center;isolation:isolate}
+.phone,.notes,.stage svg{grid-area:1/1}
+.phone{justify-self:center;width:366px;padding:18px 7px 15px;border-radius:33px;background:#132d43;position:relative;box-shadow:0 14px 28px #0f395327,0 0 0 2px #8098a9,inset 0 0 0 2px #091a2a}
+.phone:before,.phone:after{content:"";position:absolute;left:50%;transform:translateX(-50%);background:#8aa3b6;border-radius:6px;width:50px;height:4px;top:7px}
+.phone:after{top:auto;bottom:5px;width:96px;height:3px}
+.screen{position:relative}
+.screen img{display:block;width:100%;height:auto;border-radius:17px}
+.area,.pin{position:absolute}
+.area{border-radius:9px}
+.area.active{outline:3px solid #ee9604;outline-offset:1px;background:#ffc5361c}
+.pin,.note b{background:var(--blue);color:white}
+.pin{top:0;transform:translateY(-50%);height:34px;width:34px;box-shadow:0 0 0 3px white,0 3px 8px #082a5060;z-index:2}
+.pin.L{left:-23px}.pin.R{right:-23px}
+.pin:before{content:"";position:absolute;inset:-5px}
+.notes{display:grid;grid-template-columns:1fr 518px 1fr;gap:14px 0;align-items:center;pointer-events:none}
+.note{display:flex;gap:10px;text-align:left;background:white;border:1px solid #c6d9e8;border-radius:15px;box-shadow:0 4px 10px #123b5907;padding:15px;pointer-events:auto;line-height:1.36;position:relative;z-index:1}
+.note b{flex:none}
+.note strong{display:block;font-size:1.08rem;line-height:1.2;color:var(--navy);margin:3px 0 6px}
+.note.R{grid-column:3}.note.L{grid-column:1}
+.stage svg{position:absolute;width:100%;height:100%;pointer-events:none;overflow:visible}
+.stage path{fill:none;stroke:#679fc7;stroke-width:2}
+.stage path.active{stroke:var(--teal);stroke-width:3}
+.note.active{background:#edfcf7;border-color:var(--teal)}
+.pin.active,.active b{background:var(--teal)}
+.pager{max-width:540px;justify-content:space-between;margin:26px auto;gap:6px}
+.pager button,footer a,dialog button{border:1px solid var(--blue);padding:11px 20px;border-radius:12px;font-weight:650;text-decoration:none}
+.pager button:disabled{opacity:.42;cursor:default}
+#next:hover,footer a:hover,dialog button:hover{background:var(--navy)}
+footer{margin:auto;max-width:920px;text-align:left;justify-content:space-between;gap:18px;background:#e1effa;padding:20px 24px;border-radius:16px}
+footer a{flex:none}
+.signature{font-size:.875rem;padding:18px 0 26px}
+dialog{background:white;color:inherit;border:0;border-radius:20px;width:min(440px,93%);padding:24px;box-shadow:0 20px 50px #06284744}
+dialog::backdrop{background:#071d35a3}
+dialog p{margin:12px 0 20px;font-size:1.12rem}
+dialog h2{line-height:1.25;font-size:1.38rem}
+dialog button{width:100%}
+@media(max-width:1140px){
+.notes{grid-template-columns:1fr 454px 1fr}
+.note{padding:10px;gap:7px}
+.phone{width:344px}
+}
+@media screen and (max-width:979px){
+.stage{display:block}
+.stage svg{display:none}
+.phone{width:min(410px,calc(100% - 34px));margin:auto}
+.notes{max-width:680px;margin:26px auto 0;display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.note{padding:14px}
+.pin{width:31px;height:31px}
+.pin.L{left:-19px}.pin.R{right:-19px}
+footer{flex-direction:column;text-align:center}
+.pager{position:sticky;bottom:0;background:#f4f8fcf7;padding:10px 0 max(10px,env(safe-area-inset-bottom));z-index:4;border-top:1px solid #cbdae7;margin:12px auto}
+}
+@media screen and (max-width:600px){
+.bar,main{padding:0 12px}
+.bar{min-height:60px;font-size:1rem;gap:7px}
+.bar img{width:32px;height:32px}
+.bar button{font-size:.85rem;padding:10px 6px}
+.bar svg{display:none}
+h1{margin-top:16px}
+nav{gap:3px;margin-top:12px;padding:4px}
+nav button{flex-direction:column;gap:3px;padding:6px 0;font-size:.92rem}
+nav b{width:24px;height:24px;font-size:.85rem}
+.chapter{margin-top:14px;font-size:1.2rem}
+.subtitle{margin-bottom:16px}
+.pager button{padding:11px 9px;font-size:.93rem}
+footer{padding:16px 10px}
+}
+@media screen and (max-width:385px){section:first-child .pin.R:nth-of-type(6){margin-top:10px}}
+@page{size:A4 portrait;margin:11mm}
+@media print{
+*{print-color-adjust:exact;box-shadow:none!important}
+body,:root{background:white;font-size:11pt}
+main{padding:0}
+header,nav,h1,.intro,.pager,.signature,dialog,.stage svg,footer{display:none!important}
+section[hidden],section{display:block!important;break-after:page}
+section:last-child{break-after:auto}
+.chapter{margin-top:0;font-size:17pt}
+.chapter:before{content:"Koolhydraten Scanner   /   3.3.8";display:block;font-size:11pt;margin-bottom:8px;color:#395872}
+.subtitle{margin-bottom:12px}
+.stage{display:flex;align-items:flex-start;gap:10mm}
+.phone{width:81mm;flex:none;margin:4mm 0 0 4mm}
+.pin{width:26px;height:26px}
+.pin.L{left:-16px}.pin.R{right:-16px}
+.notes{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.note{padding:6px;gap:6px;font-size:10.8pt;line-height:1.25}
+.note b{width:23px;height:23px}
+.note strong{margin:1px 0 3px}
+section:last-child:after{content:"Installeren op uw gsm  ·  https://carbo-app.vercel.app/";display:block;margin-top:8mm}
+}
+
+#back {margin-top:14px;min-height:44px;padding:8px 16px;color:var(--navy);font-weight:650;border:1px solid #97bad6;border-radius:12px;background:white}
+@media print{#back{display:none}}
+[hidden]{display:none!important}

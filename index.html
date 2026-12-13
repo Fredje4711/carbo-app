@@ -11,8 +11,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=30">
-  <script type="module" src="entry.js?v=30"></script>
+  <link rel="stylesheet" href="style.css?v=31">
+  <script type="module" src="entry.js?v=31"></script>
 </head>
 <body>
   <header class="app-header"><div class="header-inner">
@@ -66,6 +66,7 @@
   <div id="actionBar" class="action-bar"><div class="action-inner"><button id="analyzeButton" class="button primary" type="button" disabled>Analyseer maaltijd</button><button id="cancelAnalysisBtn" class="button ghost" type="button" hidden>Annuleren</button><button id="resetBtn" class="button ghost" type="button" hidden>Wissen</button></div></div>
       <div id="statusMessage" class="status" role="status" aria-live="polite" aria-atomic="true" hidden></div>
       <button id="mealsBtn" class="button" type="button" aria-haspopup="dialog" aria-controls="settingsDialog"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/></svg>Mijn maaltijden</button>
+      <a id="guideLink" class="button" href="handleiding/index.html#scanner" target="_blank" rel="noopener"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Hoe werkt de app?</a>
       <div class="credit-panel"><p id="creditInfo">Gratis scans: <strong id="creditCount">50</strong></p><button id="refillBtn" class="text-button" type="button">Feedback &amp; scans</button></div>
     </section>
     <section id="resultSection" class="result-card" aria-labelledby="result-title" hidden>
@@ -89,7 +90,7 @@
     </aside>
 
   </main>
-  <footer class="app-footer"><p>© Freddy Sleeuwaert · <span id="appVersion">3.3.7</span></p></footer>
+  <footer class="app-footer"><p>© Freddy Sleeuwaert · <span id="appVersion">3.3.8</span></p></footer>
 
   <dialog id="helpDialog" aria-labelledby="helpTitle" aria-describedby="helpText"><h2 id="helpTitle"></h2><p id="helpText"></p><button id="closeHelpBtn" class="button primary" type="button" autofocus>Begrepen</button></dialog>
   <dialog id="settingsDialog" aria-labelledby="settingsTitle"><div class="settings-heading"><h2 id="settingsTitle">Mijn maaltijden</h2><button id="closeSettingsBtn" type="button" class="button ghost">Sluiten</button></div>    <details id="historyPanel" class="utility-panel" open><summary>Maaltijden <span id="historyCount">(0)</span></summary><p class="field-help">Uw 10 laatst bewaarde maaltijden, met foto, extra informatie en resultaat. Alleen op dit toestel.</p><div id="historyList"></div><button id="clearHistoryBtn" class="button ghost" type="button" disabled>Bewaarde maaltijden wissen</button></details>

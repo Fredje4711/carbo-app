@@ -1,6 +1,6 @@
-import { normalizeAnalysis, formatGrams } from './lib/analysis.js?v=30';
-import { createLocalData, validMealImage, addHistory } from './lib/local-data.js?v=30';
-import { CREDIT_KEY, FEEDBACK_CODE, parseCredits, creditValue } from './lib/credits.js?v=30';
+import { normalizeAnalysis, formatGrams } from './lib/analysis.js?v=31';
+import { createLocalData, validMealImage, addHistory } from './lib/local-data.js?v=31';
+import { CREDIT_KEY, FEEDBACK_CODE, parseCredits, creditValue } from './lib/credits.js?v=31';
 
 const API_BASE = location.hostname.endsWith('github.io') ? 'https://carbo-app.vercel.app' : '';
 const REQUEST_TIMEOUT = 55_000;
