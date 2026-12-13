@@ -234,25 +234,11 @@ a {
   margin-top:18px
 }
 
-.field-heading {
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-  align-items:baseline;
-  flex-wrap:wrap
-}
-
-.field-heading label {
-  font-weight:650
-}
-
-.field-heading label span,output,.field-help {
+output,.field-help {
   font-size:.875rem
 }
 
-.field-heading output {
-  color:var(--muted)
-}
+
 
 textarea {
   display:block;
@@ -644,7 +630,6 @@ h2 { font-size: 1.15rem; }
 .preview-wrap img { height: auto; max-height: none; }
 .preview-wrap figcaption { padding: 2px 8px; font-size: .75rem; }
 .description-block { margin-top: 10px; }
-.field-heading label { font-size: .875rem; }
 textarea { min-height: 58px; height: 58px; margin: 5px 0 6px; padding: 7px 9px; }
 .speech-row { gap: 6px; }
 .help-panel { margin-top: 6px; border-top: 0; }
@@ -694,18 +679,39 @@ html { scroll-padding-bottom: 12px; }
 /* Uitleg is apart bedienbaar, zonder camera of microfoon te starten. */
 .control-with-help { display: flex; align-items: stretch; gap: 2px; min-width: 0; }
 .control-with-help > .button, .control-with-help > .upload-button { flex: 1; min-width: 0; }
-.info-button { flex: 0 0 36px; width: 36px; min-height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--primary); font-size: 1.25rem; cursor: pointer; }
+.info-button { flex: 0 0 36px; width: 36px; min-height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--navy); font-size: 1.25rem; cursor: pointer; }
 .info-button:hover { background: #e8f3fc; }
-.field-heading { gap: 2px; }
-.field-heading .info-button { min-height: 36px; }
-.field-heading output { margin-left: auto; }
 #helpDialog p { margin: 12px 0 18px; }
 #helpDialog > button { width: 100%; }
 
-.scanner-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
-.scanner-heading h2 { margin: 0; min-width: 0; }
-.scanner-heading .button { flex-shrink: 0; font-size: .8125rem; padding: 6px 9px; }
 .save-meal { width: 100%; margin-top: 8px; }
 .history-entry { display: flex; align-items: center; gap: 10px; }
 .history-photo { width: 72px; height: 60px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
 .history-entry > span { min-width: 0; overflow-wrap: anywhere; }
+
+/* Eerste scan en aanvullende invoer */
+.intro h2 { margin-bottom: 4px; }
+.upload-button { padding-inline: 4px; gap: 5px; }
+.extra-heading { display: flex; align-items: center; border-bottom: 1px solid #e3ebf2; }
+#extraToggle {
+  flex: 1; display: flex; align-items: center; gap: 6px; min-height: 46px;
+  padding: 6px 0; border: 0; background: transparent; text-align: left;
+  font-size: .9375rem; font-weight: 650; color: var(--navy);
+}
+#extraToggle::before { content: ""; border: 6px solid transparent; border-left: 9px solid currentColor; border-right: 0; }
+#extraToggle[aria-expanded=true]::before { transform: rotate(90deg); }
+#extraFields { padding-top: 4px; }
+#charCount { margin-left: auto; color: var(--muted); }
+#tips { margin-top: 0; }
+#tips summary, .medical-warning summary { min-height: 44px; padding-block: 11px; }
+#analyzeButton { min-height: 48px; font-size: 1rem; }
+#mealsBtn { width: 100%; background: transparent; color: var(--navy); margin-top: 6px; }
+#mealsBtn:hover { background: var(--pale); }
+.credit-panel { border-top: 1px solid #e3ebf2; color: var(--muted); }
+.medical-warning { padding: 12px 12px 2px; font-size: .875rem; }
+.medical-warning details p { margin-bottom: 10px; }
+#doseWarning { margin-top: 5px; }
+@media (max-width: 349px) {
+  .upload-grid, .result-card .button-row { flex-direction: column; }
+  .result-card .button-row > * { flex: auto; }
+}

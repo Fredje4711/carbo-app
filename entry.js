@@ -1,4 +1,4 @@
-import { devicePlatform, scannerAllowed } from './lib/installation.js?v=28';
+import { devicePlatform, scannerAllowed } from './lib/installation.js?v=29';
 
 const $ = id => document.getElementById(id);
 const device = devicePlatform(navigator);
@@ -28,7 +28,7 @@ async function openScanner() {
   }
   launched = true;
   try {
-    await import('./script.js?v=28');
+    await import('./script.js?v=29');
     $('installationGate').hidden = true;
     $('application').hidden = false;
   } catch {

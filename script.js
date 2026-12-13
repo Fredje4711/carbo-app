@@ -1,6 +1,6 @@
-import { normalizeAnalysis, formatGrams } from './lib/analysis.js?v=28';
-import { createLocalData, validMealImage, addHistory } from './lib/local-data.js?v=28';
-import { CREDIT_KEY, FEEDBACK_CODE, parseCredits, creditValue } from './lib/credits.js?v=28';
+import { normalizeAnalysis, formatGrams } from './lib/analysis.js?v=29';
+import { createLocalData, validMealImage, addHistory } from './lib/local-data.js?v=29';
+import { CREDIT_KEY, FEEDBACK_CODE, parseCredits, creditValue } from './lib/credits.js?v=29';
 
 const API_BASE = location.hostname.endsWith('github.io') ? 'https://carbo-app.vercel.app' : '';
 const REQUEST_TIMEOUT = 55_000;
@@ -34,6 +34,10 @@ function status(message, type = 'info') {
 }
 function online() { return navigator.onLine !== false; }
 function speechSupported() { return Boolean(navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined'); }
+function showExtra(open) {
+  $('extraFields').hidden = !open;
+  $('extraToggle').setAttribute('aria-expanded', String(open));
+}
 function syncUI() {
   const busy = state.mode !== 'idle';
   const speaking = ['permission', 'recording', 'transcribing'].includes(state.mode);
@@ -42,7 +46,12 @@ function syncUI() {
   $('analyzeButton').textContent = state.mode === 'analyzing' ? 'Analyseren…' : completed ? 'Opnieuw analyseren' : state.retry ? 'Opnieuw proberen' : 'Analyseer maaltijd';
   $('analyzeButton').classList.toggle('loading', state.mode === 'analyzing');
   $('cancelAnalysisBtn').hidden = state.mode !== 'analyzing';
-  $('resetBtn').hidden = state.mode === 'analyzing';
+  const hasText = $('description').value.length > 0;
+  $('resetBtn').hidden = state.mode === 'analyzing' || !(state.image || hasText || completed || state.mode === 'preparing');
+  $('charCount').hidden = !hasText || speaking;
+  $('extraLabel').textContent = hasText ? 'Extra informatie toegevoegd' : 'Extra informatie (optioneel)';
+  $('extraToggle').disabled = speaking;
+  if (speaking) showExtra(true);
   $('resetBtn').disabled = ['starting', 'saving'].includes(state.mode);
   // Selecting another photo during preparation is allowed; operation tokens discard the old decode.
   $('cameraInput').disabled = busy && state.mode !== 'preparing';
@@ -85,6 +94,7 @@ function clearResult() {
   state.analysis = null;
   state.historical = false;
   $('resultSection').hidden = true;
+  $('doseWarning').hidden = !$('medicalDetails').open;
 }
 function showPreview() {
   $('previewWrap').hidden = !state.image;
@@ -240,6 +250,7 @@ function renderAnalysis(analysis, context = '') {
   $('assumptionsSection').hidden = !analysis.assumptions.length;
   $('assumptionsSection').open = false;
   $('resultSection').hidden = false;
+  $('doseWarning').hidden = false;
   syncUI(); focusAndScroll('result-title');
 }
 async function saveMeal() {
@@ -249,7 +260,7 @@ async function saveMeal() {
   setMode('saving');
   const saved = await persist(() => localData.put('history', history));
   if (saved) { state.history = history; state.savedMealId = entry.id; }
-  $('saveMealStatus').textContent = saved ? 'Foto en resultaat bewaard bij Maaltijden.' : 'Bewaren is niet gelukt. Probeer opnieuw of maak ruimte vrij op uw toestel.';
+  $('saveMealStatus').textContent = saved ? 'Foto en resultaat bewaard bij Mijn maaltijden.' : 'Bewaren is niet gelukt. Probeer opnieuw of maak ruimte vrij op uw toestel.';
   $('saveMealStatus').hidden = false;
   setMode('idle'); renderHistory();
 }
@@ -268,6 +279,7 @@ function renderHistory() {
       if (state.mode !== 'idle') return;
       const open = () => {
         clearResult(); state.image = entry.image || null; $('description').value = entry.description || '';
+        showExtra(Boolean($('description').value));
         state.analysis = entry.analysis; state.historical = !entry.image; state.savedMealId = entry.id;
         state.retry = false; showPreview(); status('');
         renderAnalysis(entry.analysis, 'Bewaarde maaltijd van ' + date + (entry.image ? '.' : '. Bij dit oude resultaat is geen foto bewaard.'));
@@ -359,6 +371,7 @@ async function finishRecording(recording, operation) {
 function resetApp() {
   cancelWork();
   state.image = null; state.retry = false;
+  showExtra(false); $('tips').open = false; $('medicalDetails').open = false;
   $('cameraInput').value = ''; $('fileInput').value = ''; $('description').value = '';
   clearResult(); showPreview();
   status(''); syncUI(); focusAndScroll('scanner-title');
@@ -435,6 +448,10 @@ $('closeHelpBtn').addEventListener('click', () => $('helpDialog').close());
 
 $('cameraInput').addEventListener('change', selectImage);
 $('fileInput').addEventListener('change', selectImage);
+$('extraToggle').addEventListener('click', () => showExtra($('extraFields').hidden));
+$('medicalDetails').addEventListener('toggle', () => {
+  $('doseWarning').hidden = $('resultSection').hidden && !$('medicalDetails').open;
+});
 $('description').addEventListener('input', () => { markResultDirty(); state.retry = false; syncUI();  });
 $('analyzeButton').addEventListener('click', analyze);
 $('recordBtn').addEventListener('click', toggleRecording);
@@ -445,6 +462,7 @@ $('newMealBtn').addEventListener('click', resetApp);
 $('correctPortionBtn').addEventListener('click', () => {
   if (state.mode !== 'idle' || !state.image || state.historical) return;
   status('');
+  showExtra(true);
   focusAndScroll('description');
 });
 $('mealsBtn').addEventListener('click', () => { $('historyPanel').open = true; $('settingsDialog').showModal(); });
@@ -486,4 +504,5 @@ function keyboardChanged() {
 }
 window.visualViewport?.addEventListener('resize', keyboardChanged);
 document.addEventListener('focusin', keyboardChanged); document.addEventListener('focusout', keyboardChanged);
+$('doseWarning').hidden = true;
 refreshCredits(); syncUI(); setupInstallation(); initializeStorage();

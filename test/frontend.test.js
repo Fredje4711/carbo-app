@@ -10,6 +10,7 @@ import { meal, noMeal } from './fixtures.js';
 
 const source = readFileSync(new URL('../script.js', import.meta.url), 'utf8').replace(/^import .*;\r?\n/gm, '').replace('refreshCredits(); syncUI(); setupInstallation(); initializeStorage();', '');
 class Element {
+  setAttribute(name, value) { this[name] = value; }
   constructor() { this.value = ''; this.hidden = false; this.disabled = false; this.dataset = {}; this.children = []; this.events = {}; this.classList = { toggle() {} }; }
   addEventListener(type, action) { (this.events[type] ??= []).push(action); }
   async emit(type, event = {}) { await Promise.all((this.events[type] || []).map(action => action({ preventDefault() {}, ...event }))); }
@@ -49,6 +50,28 @@ function harness(options = {}) {
   return { app: context.app, context, get, stored, local, stream };
 }
 const flush = () => new Promise(resolve => setImmediate(resolve));
+
+test('extra invoer blijft behouden, portie opent het vak en nieuwe maaltijd ruimt op', async () => {
+  const { app, get } = harness();
+  app.resetApp();
+  assert.ok(get('resetBtn').hidden && get('charCount').hidden && get('extraFields').hidden);
+  await get('extraToggle').emit('click');
+  assert.equal(get('extraToggle')['aria-expanded'], 'true');
+  get('description').value = '200 g';
+  await get('description').emit('input');
+  assert.equal(get('charCount').textContent, '5/800');
+  assert.ok(!get('charCount').hidden && !get('resetBtn').hidden);
+  await get('extraToggle').emit('click');
+  assert.ok(get('extraFields').hidden);
+  app.state.image = 'data:image/jpeg;base64,dGVzdA==';
+  await app.analyze();
+  assert.equal(get('doseWarning').hidden, false);
+  await get('correctPortionBtn').emit('click');
+  assert.equal(get('extraFields').hidden, false);
+  assert.equal(get('description').value, '200 g');
+  await get('newMealBtn').emit('click');
+  assert.ok(get('doseWarning').hidden && get('extraFields').hidden && get('resetBtn').hidden);
+});
 
 test('wissen tijdens opname stuurt geen audio op en voegt geen tekst toe', async () => {
   let requests = 0;
