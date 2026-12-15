@@ -1,6 +1,6 @@
-import { normalizeAnalysis, formatGrams } from './lib/analysis.js?v=32';
-import { createLocalData, validMealImage, addHistory } from './lib/local-data.js?v=32';
-import { CREDIT_KEY, FEEDBACK_CODE, parseCredits, creditValue } from './lib/credits.js?v=32';
+import { normalizeAnalysis, formatGrams } from './lib/analysis.js?v=33';
+import { createLocalData, validMealImage, addHistory } from './lib/local-data.js?v=33';
+import { CREDIT_KEY, FEEDBACK_CODE, parseCredits, creditValue } from './lib/credits.js?v=33';
 
 const API_BASE = location.hostname.endsWith('github.io') ? 'https://carbo-app.vercel.app' : '';
 const REQUEST_TIMEOUT = 55_000;
@@ -189,7 +189,9 @@ async function requestJson(path, options, controller) {
   const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, REQUEST_TIMEOUT);
   try {
     const action = path === '/api/whisper' ? 'speech' : state.source;
-    if (action && countAction()) options.headers = { ...options.headers, 'X-Scanner-Action': action };
+    if (['carbo-app.vercel.app', 'fredje4711.github.io'].includes(location.hostname)) {
+      options.headers = { ...options.headers, 'X-Scanner-Action': countAction() ? (action || 'unknown') : 'exclude' };
+    }
     const response = await fetch(`${API_BASE}${path}`, { ...options, signal: controller.signal });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -428,8 +430,7 @@ async function initializeStorage() {
 const EXCLUDE_KEY = 'carbo.exclude.v1';
 function countAction() {
   try {
-    return ['carbo-app.vercel.app', 'fredje4711.github.io'].includes(location.hostname)
-      && !/Windows|X11(?!.*Android)/i.test(navigator.userAgent)
+    return !/Windows|X11(?!.*Android)/i.test(navigator.userAgent)
       && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)
       && localStorage.getItem(EXCLUDE_KEY) !== '1';
   } catch { return false; }

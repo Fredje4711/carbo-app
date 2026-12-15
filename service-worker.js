@@ -1,5 +1,5 @@
-const CACHE_NAME = 'carbo-app-v32';
-const STATIC_ASSETS = ['./', './index.html', './style.css?v=32', './script.js?v=32', './entry.js?v=32', './lib/installation.js?v=32', './lib/analysis.js?v=32', './lib/local-data.js?v=32', './lib/credits.js?v=32', './manifest.json', './icon-192.png', './icon-512.png',
+const CACHE_NAME = 'carbo-app-v33';
+const STATIC_ASSETS = ['./', './index.html', './style.css?v=33', './script.js?v=33', './entry.js?v=33', './lib/installation.js?v=33', './lib/analysis.js?v=33', './lib/local-data.js?v=33', './lib/credits.js?v=33', './manifest.json', './icon-192.png', './icon-512.png',
   './handleiding/index.html', './handleiding/gids.css', './handleiding/gids.js', './handleiding/icoon.png',
   './handleiding/scherm1.png', './handleiding/scherm2.png', './handleiding/scherm3.png'];
 const GUIDE = new URL('./handleiding/index.html', self.registration.scope);

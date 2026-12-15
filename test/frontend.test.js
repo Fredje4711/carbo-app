@@ -275,5 +275,5 @@ test('eigen toestel telt geen analyses, heranalyses of spraak mee', async () => 
   assert.equal(get('excludeForm').hidden,true);
   await app.analyze();
   await app.requestJson('/api/whisper',{},new AbortController());
-  assert.deepEqual(actions,[undefined,'again',undefined,undefined]);
+  assert.deepEqual(actions,[undefined,'again','exclude','exclude']);
 });

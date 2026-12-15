@@ -1,4 +1,4 @@
-# Koolhydraten Scanner 3.3.9
+# Koolhydraten Scanner 3.3.10
 
 Mobiele PWA met Vercel-functies voor een voorzichtige koolhydraatschatting en Nederlandse spraakomzetting. Deel [de scanner](https://carbo-app.vercel.app/) met nieuwe gebruikers. GitHub Pages bedient bestaande installaties met dezelfde broncode en Vercel-server. Begin bij [START-HIER.md](START-HIER.md). Zie ook [de correctie na uw gebruikerstest](docs/CORRECTIE-COMPACT.md).
 
