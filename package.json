@@ -1,6 +1,6 @@
 {
   "name": "carbo-app",
-  "version": "3.3.8",
+  "version": "3.3.9",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,6 +12,11 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "^4.0.1",
     "busboy": "1.6.0"
+  },
+  "overrides": {
+    "zod": "4.6.6"
   }
 }

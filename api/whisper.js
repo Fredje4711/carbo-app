@@ -1,3 +1,4 @@
+import { observe } from '../lib/usage.js';
 import Busboy from "busboy";
 import {
   applyCors,
@@ -84,6 +85,7 @@ export default async function handler(req, res) {
   const contentLength = Number(req.headers["content-length"] || 0);
   if (contentLength > MAX_AUDIO_BYTES + 100_000) return sendJson(res, 413, { error: "De opname is te groot." });
 
+  const usage = observe(req, res, 'transcription');
   if (!await allowRequest(req, res, 'transcription', { limit: 15, windowMs: 10 * 60 * 1000 })) return;
 
   let audio;
@@ -115,8 +117,11 @@ export default async function handler(req, res) {
     });
     const data = await openaiResponse.json().catch(() => ({}));
 
+    usage.tokens = data.usage;
     if (!openaiResponse.ok) {
+      usage.upstream = openaiResponse.status;
       if (reportProviderError('transcription', openaiResponse, data)) {
+        usage.quota = true;
         return sendJson(res, 503, { error: "De spraakservice is niet beschikbaar. U kunt uw toelichting zelf typen." });
       }
       return sendJson(res, openaiResponse.status === 429 ? 429 : 502, {

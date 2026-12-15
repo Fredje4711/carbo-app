@@ -1,6 +1,6 @@
-import { normalizeAnalysis, formatGrams } from './lib/analysis.js?v=31';
-import { createLocalData, validMealImage, addHistory } from './lib/local-data.js?v=31';
-import { CREDIT_KEY, FEEDBACK_CODE, parseCredits, creditValue } from './lib/credits.js?v=31';
+import { normalizeAnalysis, formatGrams } from './lib/analysis.js?v=32';
+import { createLocalData, validMealImage, addHistory } from './lib/local-data.js?v=32';
+import { CREDIT_KEY, FEEDBACK_CODE, parseCredits, creditValue } from './lib/credits.js?v=32';
 
 const API_BASE = location.hostname.endsWith('github.io') ? 'https://carbo-app.vercel.app' : '';
 const REQUEST_TIMEOUT = 55_000;
@@ -174,6 +174,7 @@ async function selectImage(event) {
   try {
     const image = await prepareImage(file);
     if (operation !== state.operation) return;
+    state.source = event.target.id === 'cameraInput' ? 'camera' : 'file';
     state.image = image; showPreview();
     void revealAnalysisButton(operation);
     status('Foto klaar. Voeg eventueel informatie toe en analyseer uw maaltijd.', 'success');
@@ -187,6 +188,8 @@ async function requestJson(path, options, controller) {
   let timedOut = false;
   const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, REQUEST_TIMEOUT);
   try {
+    const action = path === '/api/whisper' ? 'speech' : state.source;
+    if (action && countAction()) options.headers = { ...options.headers, 'X-Scanner-Action': action };
     const response = await fetch(`${API_BASE}${path}`, { ...options, signal: controller.signal });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -211,6 +214,7 @@ async function analyze() {
   if (state.credits <= 0) { status('Uw gratis scans zijn opgebruikt. Stuur feedback en ontvang een code voor onbeperkt gratis scans.', 'error'); syncUI(); return; }
   const operation = ++state.operation;
   const controller = new AbortController(); state.controller = controller;
+  if (state.analysis || state.resultDirty) state.source = 'again';
   clearResult(); state.retry = false;
   setMode('analyzing'); status('Uw maaltijd wordt geanalyseerd. Dit kan tot ongeveer een minuut duren.');
 
@@ -421,6 +425,39 @@ async function initializeStorage() {
   } catch { status('Bewaarde maaltijden konden niet worden geladen. U kunt wel een nieuwe maaltijd scannen.', 'error'); }
   setMode('idle'); renderHistory();
 }
+const EXCLUDE_KEY = 'carbo.exclude.v1';
+function countAction() {
+  try {
+    return ['carbo-app.vercel.app', 'fredje4711.github.io'].includes(location.hostname)
+      && !/Windows|X11(?!.*Android)/i.test(navigator.userAgent)
+      && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)
+      && localStorage.getItem(EXCLUDE_KEY) !== '1';
+  } catch { return false; }
+}
+
+function showExclusion() {
+  const excluded = storageGet(EXCLUDE_KEY) === '1';
+  $('excludeForm').hidden = excluded;
+  $('includeBtn').hidden = !excluded;
+  $('excludeStatus').textContent = excluded ? 'Dit toestel telt niet mee in de statistieken. Scans gebruiken wel API-tegoed.' : '';
+}
+$('excludeForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const code = $('excludeCode').value.replace(/\s/g, '');
+  $('excludeCode').value = '';
+  try {
+    const response = await fetch(API_BASE + '/api/exclude', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }), signal: AbortSignal.timeout(15000)
+    });
+    if (response.status === 403) { $('excludeStatus').textContent = 'Controleer uw toestelcode.'; return; }
+    if (!response.ok || !(await response.json()).ok || !storageSet(EXCLUDE_KEY, '1') || storageGet(EXCLUDE_KEY) !== '1') throw Error();
+    showExclusion();
+  } catch { $('excludeStatus').textContent = 'Uitsluiten niet gelukt. Probeer het later opnieuw.'; }
+});
+$('includeBtn').addEventListener('click', () => {
+  if (confirm('Wilt u de scans op dit toestel weer meetellen?') && storageSet(EXCLUDE_KEY, '0')) showExclusion();
+});
 function setupInstallation() {
   // Op de lokale ontwikkelserver is verversen voldoende; geen vastlopende updateprompt.
   if (LOCAL_PREVIEW) $('updateNotice').hidden = true;
@@ -480,7 +517,7 @@ $('correctPortionBtn').addEventListener('click', () => {
   showExtra(true);
   focusAndScroll('description');
 });
-$('mealsBtn').addEventListener('click', () => { $('historyPanel').open = true; $('settingsDialog').showModal(); });
+$('mealsBtn').addEventListener('click', () => { $('historyPanel').open = true; showExclusion(); $('settingsDialog').showModal(); });
 $('saveMealBtn').addEventListener('click', saveMeal);
 $('closeSettingsBtn').addEventListener('click', () => $('settingsDialog').close());
 $('refillBtn').addEventListener('click', () => { $('refillCode').value = ''; $('refillError').hidden = true; $('refillDialog').showModal(); });

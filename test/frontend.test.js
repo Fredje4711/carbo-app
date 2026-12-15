@@ -40,7 +40,7 @@ function harness(options = {}) {
     localStorage: { getItem: key => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) },
     createLocalData: () => ({ get: async key => local.get(key), put: async (key, value) => local.set(key, value), delete: async key => local.delete(key), clear: async () => local.clear() }),
     normalizeAnalysis, formatGrams, validMealImage, addHistory, CREDIT_KEY, FEEDBACK_CODE, parseCredits, creditValue,
-    setTimeout, clearTimeout, setInterval, clearInterval, AbortController, Blob, FormData, URL, crypto: webcrypto, MediaRecorder: Recorder,
+    setTimeout, clearTimeout, setInterval, clearInterval, AbortController, AbortSignal, Blob, FormData, URL, crypto: webcrypto, MediaRecorder: Recorder,
     fetch: async () => ({ ok: true, json: async () => ({ analysis: structuredClone(meal) }) }),
     createImageBitmap: async () => ({ width: 100, height: 100, close() {} }),
     ...options,
@@ -254,4 +254,26 @@ test('oude lokale demoresultaten worden niet als echte scans hersteld', async ()
   }
   assert.equal(requests, 0); assert.equal(app.state.mode, 'idle'); assert.equal(app.state.recording, null);
   assert.equal(app.state.credits, 50); assert.ok(app.state.image); assert.equal(get('description').value, '100 g friet');
+});
+
+test('eigen toestel telt geen analyses, heranalyses of spraak mee', async () => {
+  const { context, app, get } = harness();
+  const actions = [];
+  context.navigator.standalone = true;
+  context.fetch = async (path,options) => {
+    if (path === '/api/exclude') return { ok:true, json:async()=>({ok:true}) };
+    actions.push(options.headers?.['X-Scanner-Action']);
+    return {ok:true,json:async()=>({analysis:structuredClone(meal)})};
+  };
+  app.state.image = 'data:image/jpeg;base64,dGVzdA==';
+  app.state.source = 'file';
+  await app.analyze();
+  context.location.hostname = 'carbo-app.vercel.app';
+  await app.analyze();
+  get('excludeCode').value = '1234567890123456';
+  await get('excludeForm').emit('submit');
+  assert.equal(get('excludeForm').hidden,true);
+  await app.analyze();
+  await app.requestJson('/api/whisper',{},new AbortController());
+  assert.deepEqual(actions,[undefined,'again',undefined,undefined]);
 });

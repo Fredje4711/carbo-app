@@ -1,3 +1,4 @@
+import { observe } from '../lib/usage.js';
 import {
   applyCors,
   reportProviderError,
@@ -121,6 +122,7 @@ export default async function handler(req, res) {
 
   const validationError = validateInput(req.body);
   if (validationError) return sendJson(res, 400, { error: validationError });
+  const usage = observe(req, res, 'analysis');
   if (!await allowRequest(req, res, 'analysis', { limit: 10, windowMs: 10 * 60 * 1000 })) return;
 
   const controller = new AbortController();
@@ -163,8 +165,11 @@ export default async function handler(req, res) {
     });
 
     const data = await openaiResponse.json().catch(() => ({}));
+    usage.tokens = data.usage;
     if (!openaiResponse.ok) {
+      usage.upstream = openaiResponse.status;
       if (reportProviderError('analysis', openaiResponse, data)) {
+        usage.quota = true;
         return sendJson(res, 503, { error: "De beheerder moet de analyseservice opnieuw activeren. Uw foto blijft staan en er is geen scan afgetrokken." });
       }
       return sendJson(res, upstreamErrorStatus(openaiResponse.status), {
